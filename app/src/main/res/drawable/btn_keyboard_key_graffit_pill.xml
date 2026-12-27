@@ -4,4 +4,6 @@
     android:shape="rectangle">
     <solid android:color="@color/key_background_normal_lxx_base_border" />
     <corners android:radius="500dp" />
+    <!-- used without key borders, where some keys keep the size of the background -->
+    <size android:width="35dp" android:height="35dp" />
 </shape>

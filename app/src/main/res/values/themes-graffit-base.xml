@@ -13,13 +13,10 @@
     <style name="Keyboard.Graffit_Base" parent="Keyboard">
         <!-- This should be aligned with KeyboardTheme.THEME_ID_* -->
         <item name="themeId">GraffitBase</item>
-        <!-- Key geometry measured from Gboard on a 1080px / 340dpi screen. -->
-        <item name="keyboardTopPadding">3.45%p</item>
-        <item name="keyboardBottomPadding">6.75%p</item>
-        <item name="keyboardLeftPadding">0.463%p</item>
-        <item name="keyboardRightPadding">0.463%p</item>
-        <item name="horizontalGap">0.926%p</item>
-        <item name="verticalGap">3.75%p</item>
+        <item name="keyboardTopPadding">@fraction/config_keyboard_top_padding_graffit</item>
+        <item name="keyboardBottomPadding">@fraction/config_keyboard_bottom_padding_graffit</item>
+        <item name="horizontalGap">@fraction/config_key_horizontal_gap_graffit</item>
+        <item name="verticalGap">@fraction/config_key_vertical_gap_graffit</item>
     </style>
 
     <style name="KeyboardView.Graffit_Base" parent="KeyboardView.Rounded_Base">

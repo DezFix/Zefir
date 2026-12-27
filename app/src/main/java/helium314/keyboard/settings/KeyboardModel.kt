@@ -78,7 +78,10 @@ fun KeyboardModel(look: Look, variant: LookVariant, toolbarOpen: Boolean, modifi
         KeyboardTheme.getColorsOfTheme(look.theme, ctx, variant.night, look.borders)
     }
     val picture = remember(look.theme) { PictureTheme.find(look.theme, ctx) }
-    val rounded = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == KeyboardTheme.STYLE_ROUNDED
+    val style = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE)
+    val rounded = style == KeyboardTheme.STYLE_ROUNDED
+    val graffit = style == KeyboardTheme.STYLE_GRAFFIT
+    val bottomPadding = if (graffit) R.fraction.config_keyboard_bottom_padding_graffit else R.fraction.config_keyboard_bottom_padding_holo
     val language = remember { SubtypeSettings.getSelectedSubtype(prefs).locale().language }
     val hasLanguageKey = look.languageKey && SubtypeSettings.getEnabledSubtypes(true).size > 1
     val letters = lettersFor(language)
@@ -92,19 +95,20 @@ fun KeyboardModel(look: Look, variant: LookVariant, toolbarOpen: Boolean, modifi
     val width = screen.screenWidthDp.dp * zoom
     val fullHeight = defaultHeight(look.numberRow) * look.height * zoom
     val height by animateDpAsState(fullHeight)
-    val bottomGap by animateDpAsState(fullHeight * res.getFraction(R.fraction.config_keyboard_bottom_padding_holo, 1, 1) * look.bottomGap)
+    val bottomGap by animateDpAsState(fullHeight * res.getFraction(bottomPadding, 1, 1) * look.bottomGap)
     val gapScale = if (look.borders) Settings.readKeyGapScale(prefs, variant.landscape, variant.folded) else 1f
-    val gapX = width * res.getFraction(R.fraction.config_key_horizontal_gap_holo, 1, 1) * gapScale
-    val gapY = fullHeight * res.getFraction(R.fraction.config_key_vertical_gap_holo, 1, 1) * gapScale
-    val rowHeight = (fullHeight - fullHeight * res.getFraction(R.fraction.config_keyboard_bottom_padding_holo, 1, 1) * look.bottomGap) /
+    val gapX = width * res.getFraction(if (graffit) R.fraction.config_key_horizontal_gap_graffit else R.fraction.config_key_horizontal_gap_holo, 1, 1) * gapScale
+    val gapY = fullHeight * res.getFraction(if (graffit) R.fraction.config_key_vertical_gap_graffit else R.fraction.config_key_vertical_gap_holo, 1, 1) * gapScale
+    val rowHeight = (fullHeight - fullHeight * res.getFraction(bottomPadding, 1, 1) * look.bottomGap) /
         (if (look.numberRow) 5 else 4)
     // like KeyboardView.setKeyboard
     val keySize = minOf(width / 5, rowHeight - gapY) / sqrt(look.height)
     fun Dp.toText(): TextUnit = with(density) { toSp() }
     val letterSize = (keySize * res.getFraction(R.fraction.config_key_letter_ratio_lxx, 1, 1) * look.letterSize).toText()
     val hintSize = (keySize * res.getFraction(R.fraction.config_key_hint_letter_ratio_lxx, 1, 1)).toText()
-    val letterShape = RoundedCornerShape((if (rounded) 15.dp else 5.dp) * zoom)
-    val functionalShape = if (rounded) CircleShape else letterShape
+    val letterShape = RoundedCornerShape((if (rounded) 15.dp else if (graffit) 7.dp else 5.dp) * zoom)
+    val functionalShape = if (rounded) CircleShape else if (graffit) RoundedCornerShape(8.5.dp * zoom) else letterShape
+    val actionShape = if (graffit) CircleShape else functionalShape
     val iconSize = 24.dp * zoom
 
     @Composable
@@ -167,7 +171,7 @@ fun KeyboardModel(look: Look, variant: LookVariant, toolbarOpen: Boolean, modifi
                     ModelKey(5f - (if (hasLanguageKey) 1 else 0) - (if (look.emojiKey) 1 else 0),
                         ColorType.SPACE_BAR_BACKGROUND, functionalShape, alwaysVisible = true)
                     LetterKey('.', background = ColorType.FUNCTIONAL_KEY_BACKGROUND)
-                    ModelKey(1.5f, ColorType.ACTION_KEY_BACKGROUND, functionalShape, alwaysVisible = true) {
+                    ModelKey(1.5f, ColorType.ACTION_KEY_BACKGROUND, actionShape, alwaysVisible = true) {
                         ModelIcon(KeyboardIconsSet.NAME_ENTER_KEY, colors.color(ColorType.ACTION_KEY_ICON), iconSize)
                     }
                 }

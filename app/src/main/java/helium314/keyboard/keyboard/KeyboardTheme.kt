@@ -183,7 +183,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_GRAFFIT -> {
                     val accent = if (isNight) "#5E97F6".toColorInt() else "#1A73E8".toColorInt()
                     val keyText = if (isNight) Color.WHITE else Color.BLACK
-                    val secondaryText = if (isNight) "#C3C5C6".toColorInt() else "#5F6368".toColorInt()
+                    val secondaryText = if (isNight) "#C3C5C6".toColorInt() else "#50545A".toColorInt()
                     DefaultColors(
                         themeStyle,
                         hasBorders,

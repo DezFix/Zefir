@@ -29,6 +29,11 @@
     <fraction name="config_keyboard_bottom_padding_holo">4.669%p</fraction>
     <fraction name="config_key_vertical_gap_holo">3.9%p</fraction>
     <fraction name="config_key_horizontal_gap_holo">1.3%p</fraction>
+    <!-- Key geometry measured from Gboard on a 1080px / 340dpi screen. -->
+    <fraction name="config_keyboard_top_padding_graffit">3.45%p</fraction>
+    <fraction name="config_keyboard_bottom_padding_graffit">6.75%p</fraction>
+    <fraction name="config_key_vertical_gap_graffit">3.75%p</fraction>
+    <fraction name="config_key_horizontal_gap_graffit">0.926%p</fraction>
     <!-- config_popup_keys_keyboard_key_height x -0.5 -->
     <dimen name="config_popup_keys_keyboard_vertical_correction_holo">-26.4dp</dimen>
     <dimen name="config_key_preview_offset_holo">40.0dp</dimen>

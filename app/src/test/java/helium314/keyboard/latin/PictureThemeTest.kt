@@ -50,7 +50,7 @@ class PictureThemeTest {
             for (background in listOf(ColorType.MAIN_BACKGROUND, ColorType.KEY_BACKGROUND, ColorType.FUNCTIONAL_KEY_BACKGROUND))
                 assertTrue(ColorUtils.calculateContrast(text, colors.get(background)) >= 4.5, "graffit night=$isNight: $background")
             assertTrue(ColorUtils.calculateContrast(colors.get(ColorType.FUNCTIONAL_KEY_TEXT),
-                colors.get(ColorType.FUNCTIONAL_KEY_BACKGROUND)) >= 3.5, "graffit night=$isNight: functional text")
+                colors.get(ColorType.FUNCTIONAL_KEY_BACKGROUND)) >= 4.5, "graffit night=$isNight: functional text")
             assertTrue(ColorUtils.calculateContrast(colors.get(ColorType.ACTION_KEY_ICON),
                 colors.get(ColorType.ACTION_KEY_BACKGROUND)) >= 2.5, "graffit night=$isNight: action key")
         }

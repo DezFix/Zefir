@@ -4,6 +4,11 @@
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.4.0] - 2026-12-27
+
+### Added
+- **Graffit theme and key style**, close to the look of Gboard: light and dark colors, slightly rounded keys and a pill-shaped enter key. The colors are in "Keyboard look" → "Themes", the key style is in "Appearance" → "Style". Made by [@4aba](https://github.com/4aba) in [#1](https://github.com/DezFix/Zefir/pull/1), thank you!
+
 ## [1.3.0] - 2026-12-27
 
 ### Added
