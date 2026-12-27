@@ -27,6 +27,7 @@ import androidx.core.content.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.keyboard.PictureTheme
 import helium314.keyboard.keyboard.ThemePhotos
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -458,6 +459,57 @@ class DeviceTest {
             prefs.edit(true) {
                 if (before == null) remove(Settings.PREF_THEME_COLORS) else putString(Settings.PREF_THEME_COLORS, before)
                 if (borders == null) remove(Settings.PREF_THEME_KEY_BORDERS) else putBoolean(Settings.PREF_THEME_KEY_BORDERS, borders as Boolean)
+            }
+            instrumentation.runOnMainSync { switcher.setThemeNeedsReload() }
+        }
+    }
+
+    /** The color above the icon of the enter key, inside of any shape of the key. */
+    private fun enterColor(): Int {
+        val (x, y) = keyCenter(switcher.keyboard!!.sortedKeys.first { it.hasActionKeyBackground() }.code)
+        val up = 14.5f * context.resources.displayMetrics.density
+        return instrumentation.uiAutomation.takeScreenshot().getPixel(x.toInt(), (y - up).toInt())
+    }
+
+    /** The enter key has to be visible with and without the borders of the keys. */
+    @Test fun graffitStyle() {
+        val prefs = context.prefs()
+        val before = prefs.all.toMap()
+        val wrong = mutableListOf<String>()
+        try {
+            for (night in listOf(false, true)) for (borders in listOf(true, false)) {
+                shell("cmd uimode night ${if (night) "yes" else "no"}")
+                prefs.edit(true) {
+                    putString(Settings.PREF_THEME_STYLE, KeyboardTheme.STYLE_GRAFFIT)
+                    putString(Settings.PREF_THEME_COLORS, KeyboardTheme.THEME_GRAFFIT)
+                    putString(Settings.PREF_THEME_COLORS_NIGHT, KeyboardTheme.THEME_GRAFFIT)
+                    putBoolean(Settings.PREF_THEME_KEY_BORDERS, borders)
+                }
+                SystemClock.sleep(1500)
+                instrumentation.runOnMainSync { switcher.setThemeNeedsReload() }
+                openField("ru")
+                val name = "graffit-${if (night) "dark" else "light"}-${if (borders) "borders" else "no-borders"}"
+                screenshot(name)
+                val expected = Color.parseColor(if (night) "#5E97F6" else "#1A73E8")
+                val color = enterColor()
+                if (color != expected) wrong.add("$name: ${Integer.toHexString(color)}")
+                activity?.finish()
+                val settings = openSettings()
+                tapControl(settings.getString(R.string.look_title))
+                SystemClock.sleep(1000)
+                screenshot("$name-model")
+                settings.finish()
+                SystemClock.sleep(500)
+            }
+            assertEquals("the enter key has no background", emptyList<String>(), wrong)
+        } finally {
+            shell("cmd uimode night no")
+            prefs.edit(true) {
+                for (key in listOf(Settings.PREF_THEME_STYLE, Settings.PREF_THEME_COLORS, Settings.PREF_THEME_COLORS_NIGHT))
+                    (before[key] as String?).let { if (it == null) remove(key) else putString(key, it) }
+                (before[Settings.PREF_THEME_KEY_BORDERS] as Boolean?).let {
+                    if (it == null) remove(Settings.PREF_THEME_KEY_BORDERS) else putBoolean(Settings.PREF_THEME_KEY_BORDERS, it)
+                }
             }
             instrumentation.runOnMainSync { switcher.setThemeNeedsReload() }
         }
