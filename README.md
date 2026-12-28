@@ -61,6 +61,8 @@ Releases are built by GitHub Actions straight from this repository. Checksums ar
 |---|---|
 | Speak instead of typing | Microphone on the strip. Press again or type anything to stop |
 | Type a Ukrainian letter | Hold **ы**, **и**, **э**, **е**, **х** or **г** on the Russian layout |
+| Type a symbol | Hold the letter that shows it |
+| Open emoji | Hold the comma |
 | Change the language | Globe key, or hold the space bar |
 | Move the cursor | Slide over the space bar |
 | Delete several words | Slide left from the delete key |
@@ -72,7 +74,7 @@ Releases are built by GitHub Actions straight from this repository. Checksums ar
 - **Voice typing makes mistakes.** By the [measurements of the TinyASR authors](https://github.com/dkaraush/tinyasr#readme), about 5–8 words out of 100 are wrong in Russian, 7–9 in Ukrainian and 8–14 in English. Noise and quiet speech make it worse.
 - **One language at a time.** English words inside Russian speech are often written in Russian letters.
 - **Glide typing is new.** It has been tested with synthetic traces and on an emulator, but not yet by many people on real phones. After a language is opened for the first time, it needs a moment to read the dictionary.
-- **No sync and no updates by itself.** Without the internet the keyboard cannot check for a new version: follow [Releases](https://github.com/DezFix/Zefir/releases).
+- **No sync and no updates by itself.** Without the internet the keyboard cannot check for a new version. **Check for updates** in the settings opens the page with the newest one, or let [Obtainium](https://github.com/ImranR98/Obtainium) follow the releases.
 - **No GIF search, no translator.** They need the internet.
 
 ## Documentation
