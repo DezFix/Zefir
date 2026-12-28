@@ -81,7 +81,7 @@
     <!-- Option to show shortcut key to emoji palettes -->
     <string name="show_emoji_key">Emoji key</string>
     <!-- Option to show shortcut key to d-pad -->
-    <string name="show_dpad_key">D-pad key</string>
+    <string name="show_dpad_key">Arrow keys button on the symbols page</string>
     <!-- Units abbreviation for the duration (milliseconds) -->
     <string name="abbreviation_unit_milliseconds">%s ms</string>
     <!-- Units abbreviation for the duration (minutes) -->
@@ -1064,4 +1064,7 @@ New dictionary:
     <string name="theme_name_deep_teal" tools:keep="@string/theme_name_deep_teal">Teal</string>
     <string name="theme_name_deep_navy" tools:keep="@string/theme_name_deep_navy">Navy</string>
     <string name="theme_name_deep_plum" tools:keep="@string/theme_name_deep_plum">Plum</string>
+    <!-- opens the page with the newest version in the browser -->
+    <string name="check_updates">Check for updates</string>
+    <string name="check_updates_old">Version %s is more than a month old, there may be a new one</string>
 </resources>

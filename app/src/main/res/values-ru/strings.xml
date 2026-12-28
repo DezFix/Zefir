@@ -463,7 +463,7 @@
     <string name="subtype_tok">Токи пона</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">D-pad</string>
     <string name="space_swipe_toggle_dpad_entry">Переключить D-pad</string>
-    <string name="show_dpad_key">Клавиша D-pad</string>
+    <string name="show_dpad_key">Кнопка со стрелками на странице символов</string>
     <string name="recent_emojis_cleared">Недавние эмодзи очищены</string>
     <string name="prefs_enable_hardware_keyboard">Поддержка аппаратной клавиатуры</string>
     <string name="accent_shifted_icon">Акцентный цвет иконки Shift</string>
@@ -562,4 +562,7 @@
     <string name="theme_name_deep_teal" tools:keep="@string/theme_name_deep_teal">Бирюза</string>
     <string name="theme_name_deep_navy" tools:keep="@string/theme_name_deep_navy">Синяя</string>
     <string name="theme_name_deep_plum" tools:keep="@string/theme_name_deep_plum">Слива</string>
+    <!-- opens the page with the newest version in the browser -->
+    <string name="check_updates">Проверить обновления</string>
+    <string name="check_updates_old">Версии %s больше месяца, возможно, есть новая</string>
 </resources>

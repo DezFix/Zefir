@@ -231,6 +231,57 @@ class DeviceTest {
         activity.waitForText("'")
     }
 
+    private fun longPress(code: Int) {
+        val (x, y) = keyCenter(code)
+        val start = SystemClock.uptimeMillis()
+        inject(MotionEvent.ACTION_DOWN, x, y, start)
+        SystemClock.sleep(900)
+        if (code == ','.code) screenshot("comma-popup")
+        inject(MotionEvent.ACTION_UP, x, y, start)
+        SystemClock.sleep(300)
+    }
+
+    private fun key(code: Int) = switcher.keyboard!!.sortedKeys.first { it.code == code || Character.toLowerCase(it.code) == code }
+
+    /** What is shown on a key is what a long press types. */
+    @Test fun symbolsOnLetters() {
+        var activity = openField("ru")
+        for ((letter, symbol) in listOf('ф' to "@", 'а' to "_", 'р' to "-", 'я' to "*", 'т' to "!")) {
+            assertEquals(symbol, key(letter.code).hintLabel)
+            instrumentation.runOnMainSync { activity.field.setText("") }
+            SystemClock.sleep(500)
+            longPress(letter.code)
+            activity.waitForText(symbol)
+        }
+        assertEquals("і", key('ы'.code).hintLabel?.lowercase())
+        activity.finish()
+        activity = openField("uk")
+        screenshot("ukrainian")
+        assertEquals("_", key('а'.code).hintLabel)
+        assertEquals("'", key('є'.code).hintLabel)
+        longPress('а'.code)
+        activity.waitForText("_")
+        activity.finish()
+        openField("en-US")
+        screenshot("english-hints")
+        assertEquals("@", key('a'.code).hintLabel)
+    }
+
+    /** A long press on the comma opens emoji, the symbols have no arrows key. */
+    @Test fun commaAndSymbolsPage() {
+        openField("ru")
+        longPress(','.code)
+        waitFor("emoji") { switcher.isShowingEmojiPalettes }
+        pressCode(KeyCode.ALPHA)
+        waitFor("letters") { !switcher.isShowingEmojiPalettes }
+        SystemClock.sleep(500)
+        pressCode(KeyCode.SYMBOL)
+        waitFor("symbols") { switcher.keyboard!!.sortedKeys.any { it.code == '5'.code } }
+        screenshot("symbols")
+        assertFalse(switcher.keyboard!!.sortedKeys.any { it.code == KeyCode.DPAD })
+        pressCode(KeyCode.ALPHA)
+    }
+
     private fun findText(view: View?, text: String): View? {
         if (view is TextView && view.isShown && view.text.toString() == text) return view
         if (view is ViewGroup) for (i in 0 until view.childCount) findText(view.getChildAt(i), text)?.let { return it }
@@ -351,6 +402,7 @@ class DeviceTest {
         activity = instrumentation.startActivitySync(intent)
         SystemClock.sleep(2000)
         screenshot("settings")
+        assertNotNull(find(instrumentation.uiAutomation.rootInActiveWindow) { it.text?.toString() == context.getString(R.string.check_updates) })
         SettingsDestination.navigateTo(SettingsDestination.Voice)
         SystemClock.sleep(2000)
         screenshot("settings-voice")

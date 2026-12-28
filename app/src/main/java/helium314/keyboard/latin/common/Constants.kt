@@ -7,6 +7,7 @@ object Links {
     const val DICTIONARY_NORMAL_SUFFIX = "dictionaries/"
     const val DICTIONARY_EMOJI_CLDR_SUFFIX = "emoji_cldr_signal_dictionaries/"
     const val GITHUB = "https://github.com/DezFix/Zefir"
+    const val LATEST_RELEASE = "$GITHUB/releases/latest"
     const val LICENSE = "$GITHUB/blob/main/LICENSE"
     const val DOCUMENTATION = "$GITHUB#documentation"
     const val VOICE_MODELS = "https://github.com/dkaraush/tinyasr/tree/main/models"

@@ -85,7 +85,11 @@ fun KeyboardModel(look: Look, variant: LookVariant, toolbarOpen: Boolean, modifi
     val language = remember { SubtypeSettings.getSelectedSubtype(prefs).locale().language }
     val hasLanguageKey = look.languageKey && SubtypeSettings.getEnabledSubtypes(true).size > 1
     val letters = lettersFor(language)
-    fun letterHint(letter: Char) = if (look.hints && language == "ru") russianHints[letter] else null
+    fun letterHint(row: Int, index: Int): Char? {
+        if (!look.hints) return null
+        languageHints[language]?.get(letters[row][index])?.let { return it }
+        return SYMBOLS[row].getOrNull(index)?.let { if (it != '$') it else if (language == "ru") '₽' else if (language == "uk") '₴' else it }
+    }
 
     fun defaultHeight(numberRow: Boolean) = with(density) { ResourceUtils.getDefaultKeyboardHeight(res, numberRow).toDp() }
     val stripHeight = dimensionResource(R.dimen.config_suggestions_strip_height)
@@ -147,18 +151,18 @@ fun KeyboardModel(look: Look, variant: LookVariant, toolbarOpen: Boolean, modifi
                 if (look.numberRow)
                     Row(Modifier.weight(1f)) { DIGITS.forEach { LetterKey(it) } }
                 Row(Modifier.weight(1f)) {
-                    letters[0].forEachIndexed { i, c -> LetterKey(c, (if (look.numberRow) null else DIGITS.getOrNull(i)).takeIf { look.hints } ?: letterHint(c)) }
+                    letters[0].forEachIndexed { i, c -> LetterKey(c, (if (look.numberRow) null else DIGITS.getOrNull(i)).takeIf { look.hints } ?: letterHint(0, i)) }
                 }
                 Row(Modifier.weight(1f)) {
                     val space = (letters[0].length - letters[1].length) / 2f
                     if (space > 0) Spacer(Modifier.weight(space))
-                    letters[1].forEach { LetterKey(it, letterHint(it)) }
+                    letters[1].forEachIndexed { i, c -> LetterKey(c, letterHint(1, i)) }
                     if (space > 0) Spacer(Modifier.weight(space))
                 }
                 Row(Modifier.weight(1f)) {
                     val functional = ((letters[0].length - letters[2].length) / 2f).coerceAtLeast(1f)
                     FunctionalKey(functional, KeyboardIconsSet.NAME_SHIFT_KEY)
-                    letters[2].forEach { LetterKey(it, letterHint(it)) }
+                    letters[2].forEachIndexed { i, c -> LetterKey(c, letterHint(2, i)) }
                     FunctionalKey(functional, KeyboardIconsSet.NAME_DELETE_KEY)
                 }
                 Row(Modifier.weight(1f)) {
@@ -231,7 +235,13 @@ private fun Colors.color(type: ColorType) = Color(get(type))
 
 private const val DIGITS = "1234567890"
 
-private val russianHints = mapOf('е' to 'ё', 'х' to 'ъ', 'ы' to 'і', 'э' to 'є', 'и' to 'і', 'ь' to 'ъ')
+private val languageHints = mapOf(
+    "ru" to mapOf('е' to 'ё', 'х' to 'ъ', 'ы' to 'і', 'э' to 'є', 'и' to 'і', 'ь' to 'ъ'),
+    "uk" to mapOf('г' to 'ґ', 'є' to '\'', 'и' to 'і')
+)
+
+/** like in symbols.txt */
+private val SYMBOLS = listOf("%\\|=[]<>{}", "@#$\u005F&-+()/", "*\"':;!?")
 
 private fun lettersFor(language: String) = when (language) {
     "ru" -> listOf("йцукенгшщзх", "фывапролджэ", "ячсмитьбю")

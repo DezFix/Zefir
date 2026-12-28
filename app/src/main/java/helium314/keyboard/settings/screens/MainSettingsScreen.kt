@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +43,8 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.UpdatePreference
+import helium314.keyboard.settings.UpdateReminder
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.Preference
 
@@ -68,12 +71,15 @@ fun MainSettingsScreen(
         settings = emptyList(),
     ) {
         var showMore by rememberSaveable { mutableStateOf(false) }
+        val ctx = LocalContext.current
         val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
             Column(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
             ) {
+                val isUpdateDue = remember { UpdateReminder.isDue(ctx) }
                 LookCard(onClickLook)
+                if (isUpdateDue) UpdatePreference(true)
                 Preference(
                     name = stringResource(R.string.look_tab_themes),
                     description = stringResource(R.string.look_themes_summary),
@@ -140,6 +146,7 @@ fun MainSettingsScreen(
                         ) { NextScreenIcon() }
                     }
                 }
+                if (!isUpdateDue) UpdatePreference(false)
                 Preference(
                     name = stringResource(R.string.settings_screen_about),
                     onClick = onClickAbout,

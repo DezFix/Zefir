@@ -465,7 +465,7 @@
     <string name="layout_dpad" tools:keep="@string/layout_dpad">Джойстик</string>
     <string name="space_swipe_toggle_dpad_entry">Перемикати D-pad</string>
     <string name="recent_emojis_cleared">Очищені недавні емодзі</string>
-    <string name="show_dpad_key">Клавіша D-Pad</string>
+    <string name="show_dpad_key">Кнопка зі стрілками на сторінці символів</string>
     <string name="about_documentation">Документація</string>
     <string name="about_based_on">На основі HeliBoard</string>
     <string name="about_based_on_description">Голосове введення: TinyASR і Silero VAD. Усе з відкритим кодом.</string>
@@ -561,4 +561,7 @@
     <string name="theme_name_deep_teal" tools:keep="@string/theme_name_deep_teal">Бірюза</string>
     <string name="theme_name_deep_navy" tools:keep="@string/theme_name_deep_navy">Синя</string>
     <string name="theme_name_deep_plum" tools:keep="@string/theme_name_deep_plum">Слива</string>
+    <!-- opens the page with the newest version in the browser -->
+    <string name="check_updates">Перевірити оновлення</string>
+    <string name="check_updates_old">Версії %s понад місяць, можливо, є нова</string>
 </resources>
