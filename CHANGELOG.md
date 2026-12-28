@@ -4,6 +4,16 @@
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.5.0] - 2026-12-28
+
+### Added
+- **Symbols on the letters.** The keys show which symbol a long press types: @, #, -, (, ! and others. The Ukrainian letters on the Russian layout stay where they were.
+- **"Check for updates" in the settings.** It opens the page with the newest version in the browser. When the version is more than a month old, the line moves up and is highlighted. The keyboard still has no internet permission, so it does not check by itself.
+
+### Changed
+- A long press on the comma opens emoji, and the key shows it. The clipboard is next to it.
+- The page with symbols has no key with arrows. To move the cursor, slide over the space bar. The key can be brought back in "All settings" → "Preferences".
+
 ## [1.4.0] - 2026-12-27
 
 ### Added

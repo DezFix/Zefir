@@ -169,7 +169,13 @@ fun KeyboardModel(look: Look, variant: LookVariant, toolbarOpen: Boolean, modifi
                     ModelKey(1.5f, ColorType.FUNCTIONAL_KEY_BACKGROUND, functionalShape) {
                         Text("?123", color = colors.color(ColorType.FUNCTIONAL_KEY_TEXT), fontSize = letterSize * 0.65f, maxLines = 1)
                     }
-                    LetterKey(',', background = ColorType.FUNCTIONAL_KEY_BACKGROUND)
+                    ModelKey(1f, ColorType.FUNCTIONAL_KEY_BACKGROUND, functionalShape) {
+                        Text(",", color = colors.color(ColorType.FUNCTIONAL_KEY_TEXT), fontSize = letterSize, lineHeight = letterSize)
+                        if (look.hints && !look.emojiKey)
+                            Box(Modifier.align(Alignment.TopEnd).padding(top = 5.dp * zoom, end = 7.dp * zoom)) {
+                                ModelIcon(ToolbarKey.EMOJI.name, colors.color(ColorType.KEY_HINT_TEXT), 11.dp * zoom)
+                            }
+                    }
                     if (hasLanguageKey) FunctionalKey(1f, KeyboardIconsSet.NAME_LANGUAGE_SWITCH_KEY)
                     if (look.emojiKey) FunctionalKey(1f, ToolbarKey.EMOJI.name)
                     ModelKey(5f - (if (hasLanguageKey) 1 else 0) - (if (look.emojiKey) 1 else 0),
