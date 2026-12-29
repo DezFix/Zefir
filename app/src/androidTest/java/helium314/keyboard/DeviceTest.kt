@@ -2,7 +2,6 @@
 package helium314.keyboard
 
 import android.Manifest
-import android.app.UiAutomation
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -97,7 +96,7 @@ class DeviceTest {
         throw AssertionError("Waited too long for: $what")
     }
 
-    private fun openField(language: String): TryActivity {
+    private fun openField(language: String, landscape: Boolean = false): TryActivity {
         val ime = "${context.packageName}/${LatinIME::class.java.name}"
         shell("ime enable $ime")
         shell("ime set $ime")
@@ -107,7 +106,7 @@ class DeviceTest {
             SubtypeSettings.setSelectedSubtype(context.prefs(), subtype)
         }
         val opened = instrumentation.startActivitySync(
-            Intent(context, TryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as TryActivity
+            Intent(context, TryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("landscape", landscape)) as TryActivity
         activity = opened
         waitFor("the keyboard") { switcher.mainKeyboardView?.isShown == true && switcher.keyboard != null }
         instrumentation.runOnMainSync {
@@ -674,11 +673,13 @@ class DeviceTest {
         try {
             val activity = openField("ru")
             val screen = context.resources.displayMetrics
-            fun imeHeight(shown: TryActivity = activity) = shown.field.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
-            assertTrue("the usual keyboard takes a part of the app", imeHeight() > 0)
+            // the system always leaves the place for its own bar with the button that hides the keyboard
+            fun hasWholeScreen(shown: TryActivity = activity) =
+                shown.field.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom <= 60 * screen.density
+            assertFalse("the usual keyboard takes a part of the app", hasWholeScreen())
             pressCode(KeyCode.TOGGLE_FLOATING_WINDOW)
             waitFor("the floating keyboard") { findInKeyboard(R.id.drag_handle) != null }
-            waitFor("the whole screen for the app") { imeHeight() == 0 }
+            waitFor("the whole screen for the app") { hasWholeScreen() }
             SystemClock.sleep(1000)
             screenshot("floating")
             type(activity, "мир")
@@ -717,7 +718,7 @@ class DeviceTest {
             pressCode(KeyCode.ALPHA)
 
             tapInKeyboard(R.id.dock_button)
-            waitFor("the usual keyboard") { findInKeyboard(R.id.drag_handle) == null && imeHeight() > 0 }
+            waitFor("the usual keyboard") { findInKeyboard(R.id.drag_handle) == null && !hasWholeScreen() }
             assertEquals(screen.widthPixels, switcher.mainKeyboardView!!.width)
             screenshot("floating-docked")
             type(activity, "мы")
@@ -728,7 +729,7 @@ class DeviceTest {
             instrumentation.runOnMainSync { activity.finish() }
             SystemClock.sleep(1500)
             val next = openField("ru")
-            waitFor("floating by itself") { findInKeyboard(R.id.drag_handle) != null && imeHeight(next) == 0 }
+            waitFor("floating by itself") { findInKeyboard(R.id.drag_handle) != null && hasWholeScreen(next) }
             type(next, "мир")
 
             // another app has its own, the same keyboard changes when the field changes
@@ -749,11 +750,12 @@ class DeviceTest {
     @Test fun floatingInLandscape() {
         clearFloating()
         try {
-            instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
-            SystemClock.sleep(3000)
             setFloatingKeyboardEnabled(context, context.packageName, true)
-            val activity = openField("ru")
-            waitFor("the floating keyboard") { findInKeyboard(R.id.drag_handle) != null }
+            val activity = openField("ru", landscape = true)
+            waitFor("the floating keyboard in landscape") {
+                findInKeyboard(R.id.drag_handle) != null && activity.field.width > activity.field.height
+                        && switcher.mainKeyboardView!!.width < activity.field.width * 0.6
+            }
             SystemClock.sleep(1000)
             screenshot("floating-landscape")
             type(activity, "мир")
@@ -765,12 +767,10 @@ class DeviceTest {
             // over the bottom of the screen
             drag(findInKeyboard(R.id.drag_handle)!!.center(), 0f, -200f)
             val (x, y) = findInKeyboard(R.id.drag_handle)!!.center()
-            drag(x to y, 0f, instrumentation.targetContext.resources.displayMetrics.heightPixels - y + 40)
+            drag(x to y, 0f, activity.windowManager.currentWindowMetrics.bounds.height() - y - 5)
             waitFor("the usual keyboard") { findInKeyboard(R.id.drag_handle) == null }
         } finally {
-            instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_UNFREEZE)
             clearFloating()
-            SystemClock.sleep(2000)
         }
     }
 

@@ -3,6 +3,7 @@
     <application>
         <!-- a text field for the tests on a device -->
         <activity android:name="helium314.keyboard.TryActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:theme="@android:style/Theme.DeviceDefault.DayNight" android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
     </application>
 </manifest>
