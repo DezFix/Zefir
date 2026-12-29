@@ -320,11 +320,12 @@ class DeviceTest {
             position[1] + field.totalPaddingTop + (line.getLineTop(0) + line.getLineBottom(0)) / 2f)
         SystemClock.sleep(2000)
         screenshot(picture)
-        val delete = context.getString(context.resources.getIdentifier("deleteText", "string", "android"))
+        val delete = context.resources.getIdentifier("deleteButton", "id", "android")
+        assertTrue("no id of the button", delete != 0)
         var isOpen = false
         instrumentation.runOnMainSync {
             assertTrue("the tap missed the word", field.selectionStart in 0..8)
-            isOpen = WindowInspector.getGlobalWindowViews().any { findText(it, delete) != null }
+            isOpen = WindowInspector.getGlobalWindowViews().any { it.findViewById<View>(delete)?.isShown == true }
         }
         instrumentation.runOnMainSync { activity.finish() }
         SystemClock.sleep(1000)
