@@ -17,12 +17,14 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.text.style.SuggestionSpan
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inspector.WindowInspector
 import androidx.core.content.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -37,6 +39,7 @@ import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.Screenshots
 import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.spellcheck.AndroidSpellCheckerService
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.getEnabledToolbarKeys
@@ -293,6 +296,53 @@ class DeviceTest {
         SystemClock.sleep(500)
         val (x, y) = findText(switcher.mainKeyboardView!!.rootView, text)!!.center()
         tap(x, y)
+    }
+
+    /** Types a word with a mistake, taps it and tells whether Android has opened its window with corrections. */
+    private fun correctionsWindowOpens(picture: String): Boolean {
+        val activity = openField("ru")
+        val field = activity.field
+        instrumentation.runOnMainSync { field.setText("превктик мир "); field.setSelection(field.length()) }
+        // the word has to be underlined in any case
+        waitFor("the red underline", 60) {
+            field.text.getSpans(0, 8, SuggestionSpan::class.java).any { it.flags and SuggestionSpan.FLAG_MISSPELLED != 0 }
+        }
+        val position = IntArray(2)
+        field.getLocationOnScreen(position)
+        val line = field.layout
+        tap(position[0] + field.totalPaddingLeft + line.getPrimaryHorizontal(4),
+            position[1] + field.totalPaddingTop + (line.getLineTop(0) + line.getLineBottom(0)) / 2f)
+        SystemClock.sleep(2000)
+        screenshot(picture)
+        val delete = context.getString(context.resources.getIdentifier("deleteText", "string", "android"))
+        var isOpen = false
+        instrumentation.runOnMainSync {
+            assertTrue("the tap missed the word", field.selectionStart in 0..8)
+            isOpen = WindowInspector.getGlobalWindowViews().any { findText(it, delete) != null }
+        }
+        instrumentation.runOnMainSync { activity.finish() }
+        SystemClock.sleep(1000)
+        return isOpen
+    }
+
+    /** Android's window with corrections covers the keyboard and is hard to read, so it's off unless switched on. */
+    @Test fun noCorrectionsWindow() {
+        val names = listOf("spell_checker_enabled", "selected_spell_checker", "selected_spell_checker_subtype")
+        val old = names.map { shell("settings get secure $it").trim() }
+        shell("settings put secure spell_checker_enabled 1")
+        shell("settings put secure selected_spell_checker ${context.packageName}/${AndroidSpellCheckerService::class.java.name}")
+        shell("settings put secure selected_spell_checker_subtype 0")
+        try {
+            context.prefs().edit(true) { putBoolean(Settings.PREF_SPELLCHECK_SUGGEST, true) }
+            assertTrue("the window is expected when switched on", correctionsWindowOpens("corrections-on"))
+            context.prefs().edit(true) { remove(Settings.PREF_SPELLCHECK_SUGGEST) }
+            assertFalse("the window is not expected", correctionsWindowOpens("corrections-off"))
+        } finally {
+            context.prefs().edit(true) { remove(Settings.PREF_SPELLCHECK_SUGGEST) }
+            names.zip(old).forEach { (name, value) ->
+                shell(if (value == "null") "settings delete secure $name" else "settings put secure $name $value")
+            }
+        }
     }
 
     @Test fun partsOfCopiedText() {

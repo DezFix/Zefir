@@ -4,6 +4,11 @@
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.5.1] - 2026-12-29
+
+### Fixed
+- **A dark window with corrections no longer covers the keyboard.** Android opened it on a tap on a word with a mistake, in the colors of the app, so it could be unreadable. The word is still underlined in red. On Android 12 and newer the window can be brought back in "Text correction" → "Show spellchecker suggestions".
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

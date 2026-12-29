@@ -199,6 +199,9 @@ object Defaults {
     const val PREF_USER_MORE_COLORS = 0
     const val PREF_USER_ALL_COLORS = ""
     const val PREF_SAVE_SUBTYPE_PER_APP = false
-    const val PREF_SPELLCHECK_SUGGEST = true
+    // Android opens its own window over the keyboard, in the colors of the app, often unreadable.
+    // Before Android 12 the window can't be separated from the underline.
+    @JvmField
+    val PREF_SPELLCHECK_SUGGEST = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
     const val PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD = false
 }

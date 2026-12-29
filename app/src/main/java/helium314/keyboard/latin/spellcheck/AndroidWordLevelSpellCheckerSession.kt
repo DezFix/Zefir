@@ -150,7 +150,10 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
             val checkability = getCheckabilityInScript(text, script)
             val capitalizeType = StringUtils.getCapitalizationType(text)
             if (Checkabiliy.CHECKABLE != checkability)
-                return getSuggestionInfoForUncheckable(text, capitalizeType, checkability)
+                return getSuggestionInfoForUncheckable(text, capitalizeType, checkability).let {
+                    val isTypo = it.suggestionsAttributes and SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO != 0
+                    if (isTypo && !showSuggestions()) AndroidSpellCheckerService.getTypoNoUiSuggestions() else it
+                }
 
             // Handle normal words.
             if (isInDictForAnyCapitalization(text, capitalizeType)) {
@@ -164,7 +167,7 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
             }
 
             // unknown word -> don't show suggestions if switched off
-            if (!mService.prefs().getBoolean(Settings.PREF_SPELLCHECK_SUGGEST, Defaults.PREF_SPELLCHECK_SUGGEST))
+            if (!showSuggestions())
                 return AndroidSpellCheckerService.getTypoNoUiSuggestions()
 
             val keyboard = mService.getKeyboardForLocale(locale)
@@ -203,6 +206,9 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
             return AndroidSpellCheckerService.getNotInDictEmptySuggestions(false)
         }
     }
+
+    private fun showSuggestions() =
+        mService.prefs().getBoolean(Settings.PREF_SPELLCHECK_SUGGEST, Defaults.PREF_SPELLCHECK_SUGGEST)
 
     private fun getSuggestionInfoForUncheckable(text: String, capitalizeType: Int, checkability: Checkabiliy): SuggestionsInfo {
         if (checkability == Checkabiliy.FIRST_LETTER_UNCHECKABLE || checkability == Checkabiliy.TOO_MANY_NON_LETTERS)
