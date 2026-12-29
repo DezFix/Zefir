@@ -33,11 +33,30 @@ fun createPrefKeyForBooleanSettings(prefix: String, index: Int, number: Int): St
 fun getTransitionAnimationScale(context: Context) =
     Global.getFloat(context.contentResolver, Global.TRANSITION_ANIMATION_SCALE, 1f)
 
-fun isFloatingKeyboardEnabled(context: Context) =
-    context.prefs().getBoolean(Settings.PREF_FLOATING_ENABLED_PREFIX + context.resources.displayMetrics.widthPixels, false)
+/** Every [app] remembers whether the keyboard floats in it. In remote desktops, where the whole screen is needed, it does from the start. */
+fun isFloatingKeyboardEnabled(context: Context, app: String?) =
+    context.prefs().getBoolean(Settings.PREF_FLOATING_IN_APP_PREFIX + app, app in remoteDesktops)
 
-fun setFloatingKeyboardEnabled(context: Context, enabled: Boolean) =
-    context.prefs().edit { putBoolean(Settings.PREF_FLOATING_ENABLED_PREFIX + context.resources.displayMetrics.widthPixels, enabled) }
+fun setFloatingKeyboardEnabled(context: Context, app: String?, enabled: Boolean) =
+    context.prefs().edit { putBoolean(Settings.PREF_FLOATING_IN_APP_PREFIX + app, enabled) }
+
+private val remoteDesktops = setOf(
+    "com.carriez.flutter_hbb", // RustDesk
+    "com.anydesk.anydeskandroid",
+    "com.teamviewer.teamviewer.market.mobile",
+    "com.microsoft.rdc.androidx", // Windows App, Remote Desktop
+    "com.google.chromeremotedesktop",
+    "com.realvnc.viewer.android",
+    "com.splashtop.remote.pad.v2",
+    "com.iiordanov.freebVNC",
+    "com.iiordanov.bVNC",
+    "com.iiordanov.freeaRDP",
+    "com.nomachine.nxplayer",
+    "com.sand.airmirror",
+    "tv.parsec.client",
+    "com.limelight", // Moonlight
+    "com.valvesoftware.steamlink",
+)
 
 fun readFloatingHeight(context: Context): Int {
     val screenWidth = context.resources.displayMetrics.widthPixels

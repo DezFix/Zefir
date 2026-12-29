@@ -108,7 +108,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_KEY_GAP_SCALE_PREFIX = "key_gap_scale";
     public static final String PREF_FLOATING_HEIGHT_PREFIX = "floating_height";
     public static final String PREF_FLOATING_WIDTH_PREFIX = "floating_width";
-    public static final String PREF_FLOATING_ENABLED_PREFIX = "floating_enabled";
+    public static final String PREF_FLOATING_IN_APP_PREFIX = "floating_in_app_";
     public static final String PREF_FLOATING_FADED = "floating_faded";
     public static final String PREF_FLOATING_POS_X_PREFIX = "floating_pos_x";
     public static final String PREF_FLOATING_POS_Y_PREFIX = "floating_pos_y";

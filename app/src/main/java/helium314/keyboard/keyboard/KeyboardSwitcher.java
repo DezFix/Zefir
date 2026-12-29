@@ -714,7 +714,7 @@ public final class KeyboardSwitcher {
         public void setFloatingKeyboardEnabled(boolean enabled) {
             if (enabled != Settings.getValues().mIsFloatingKeyboard)
                 // mIsFloatingKeyboard is always disabled when device is locked, and we shouldn't mess up the setting
-                SettingsKt.setFloatingKeyboardEnabled(mThemeContext, enabled);
+                SettingsKt.setFloatingKeyboardEnabled(mThemeContext, Settings.getValues().mInputAttributes.mTargetApplicationPackageName, enabled);
             if (enabled) FloatingKeyboardUtils.setFloating(mCurrentInputView);
             else FloatingKeyboardUtils.disableFloating(mCurrentInputView);
         }

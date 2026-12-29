@@ -30,7 +30,7 @@ HeliBoard can also read contacts to suggest names. In Zefir this is removed.
 | Clipboard history, 10 minutes by default | **Preferences**, or delete entries in the clipboard itself |
 | Copies of new screenshots, if you turned it on. Deleted together with the clipboard history | **Preferences** → **Screenshots in the clipboard** |
 | Photos you chose as a theme | **Keyboard look** → **Themes** |
-| Settings, your layouts, dictionaries and voice models | Clear the data of the app |
+| Settings (including the apps where you turned the floating keyboard on or off), your layouts, dictionaries and voice models | Clear the data of the app |
 
 - **Voice.** The sound is kept only in memory while it is being recognized, and is never written to a file.
 - **Backups.** Android does not copy the data of the keyboard to the cloud or to a new phone. You can save the settings to a file yourself in **Advanced**.

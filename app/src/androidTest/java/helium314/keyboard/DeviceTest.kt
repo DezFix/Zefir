@@ -41,6 +41,7 @@ import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.Screenshots
 import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.setFloatingKeyboardEnabled
 import helium314.keyboard.latin.spellcheck.AndroidSpellCheckerService
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.ToolbarKey
@@ -673,7 +674,7 @@ class DeviceTest {
         try {
             val activity = openField("ru")
             val screen = context.resources.displayMetrics
-            fun imeHeight() = activity.field.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
+            fun imeHeight(shown: TryActivity = activity) = shown.field.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
             assertTrue("the usual keyboard takes a part of the app", imeHeight() > 0)
             pressCode(KeyCode.TOGGLE_FLOATING_WINDOW)
             waitFor("the floating keyboard") { findInKeyboard(R.id.drag_handle) != null }
@@ -719,19 +720,39 @@ class DeviceTest {
             waitFor("the usual keyboard") { findInKeyboard(R.id.drag_handle) == null && imeHeight() > 0 }
             assertEquals(screen.widthPixels, switcher.mainKeyboardView!!.width)
             screenshot("floating-docked")
+            type(activity, "мы")
+
+            // the app remembers it
+            pressCode(KeyCode.TOGGLE_FLOATING_WINDOW)
+            waitFor("floating again") { findInKeyboard(R.id.drag_handle) != null }
+            instrumentation.runOnMainSync { activity.finish() }
+            SystemClock.sleep(1500)
+            val next = openField("ru")
+            waitFor("floating by itself") { findInKeyboard(R.id.drag_handle) != null && imeHeight(next) == 0 }
+            type(next, "мир")
+
+            // another app has its own, the same keyboard changes when the field changes
+            instrumentation.runOnMainSync { next.finish() }
+            SystemClock.sleep(1500)
+            setFloatingKeyboardEnabled(context, context.packageName, false)
+            val usual = openField("ru")
+            waitFor("the usual keyboard by itself") {
+                findInKeyboard(R.id.drag_handle) == null && switcher.mainKeyboardView!!.width == screen.widthPixels
+            }
+            type(usual, "мир")
         } finally {
             clearFloating()
         }
     }
 
-    /** As in a remote desktop. */
+    /** As in a remote desktop, where it floats without pressing anything. */
     @Test fun floatingInLandscape() {
         clearFloating()
         try {
             instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
             SystemClock.sleep(3000)
+            setFloatingKeyboardEnabled(context, context.packageName, true)
             val activity = openField("ru")
-            pressCode(KeyCode.TOGGLE_FLOATING_WINDOW)
             waitFor("the floating keyboard") { findInKeyboard(R.id.drag_handle) != null }
             SystemClock.sleep(1000)
             screenshot("floating-landscape")

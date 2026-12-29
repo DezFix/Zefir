@@ -97,7 +97,7 @@ object FloatingKeyboardUtils {
 
     /** Back to the usual keyboard at the bottom of the screen. */
     private fun dock(view: View) {
-        setFloatingKeyboardEnabled(view.context, false)
+        setFloatingKeyboardEnabled(view.context, Settings.getValues().mInputAttributes.mTargetApplicationPackageName, false)
         disableFloating(view)
         KeyboardSwitcher.getInstance().reloadKeyboard()
     }

@@ -7,7 +7,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 ## [1.6.0] - 2026-12-29
 
 ### Added
-- **Floating keyboard with one button.** The arrow on the strip now has a button that takes the keyboard off the bottom of the screen. The app keeps the whole screen, which helps in remote desktops such as RustDesk.
+- **The keyboard floats by itself where it is needed.** In RustDesk, AnyDesk, TeamViewer and other remote desktops it no longer covers half of the screen. In other apps it stays as usual.
+- **Every app remembers your choice.** The button behind the arrow on the strip takes the keyboard off the bottom of the screen or puts it back, and the next time it opens the same way in that app.
+- **A bar to handle the floating keyboard.**
   - Move it by any part of the bar below the keys.
   - The drop on the bar makes it see-through, the corner changes the size.
   - To put it back, press the arrow on the bar or pull the keyboard over the bottom of the screen.

@@ -31,7 +31,7 @@ It looks and works like the keyboard you are used to, but it has no internet per
 - **Themes.** Landscapes, gradients, colors or your own photo behind the keys.
 - **Screenshots in the clipboard.** A new screenshot is offered above the keys, if you turn it on.
 - **Links and numbers from a copied text.** A link, phone, card number or IBAN is pasted without the rest of the message, numbers without spaces.
-- **Floating keyboard.** One button takes it off the bottom of the screen: move it, resize it, make it see-through. Handy in remote desktops.
+- **Floating keyboard.** In RustDesk and other remote desktops it comes off the bottom of the screen by itself, in other apps with one button, and every app remembers it. Move it, resize it, make it see-through.
 - **Clipboard history, emoji, one-handed mode, number row.** Everything can be set up or turned off.
 - **Your own layouts and themes.** Change any key, color or background picture.
 
