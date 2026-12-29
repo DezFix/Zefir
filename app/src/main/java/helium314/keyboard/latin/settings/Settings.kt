@@ -61,7 +61,7 @@ private val remoteDesktops = setOf(
 fun readFloatingHeight(context: Context): Int {
     val screenWidth = context.resources.displayMetrics.widthPixels
     val key = Settings.PREF_FLOATING_HEIGHT_PREFIX + screenWidth
-    return context.prefs().getInt(key, minOf(context.resources.displayMetrics.heightPixels / 2, defaultFloatingWidth(context) * 5 / 8))
+    return context.prefs().getInt(key, minOf(context.resources.displayMetrics.heightPixels * 2 / 5, defaultFloatingWidth(context) * 5 / 8))
 }
 
 fun readFloatingWidth(context: Context): Int {

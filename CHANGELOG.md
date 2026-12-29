@@ -20,6 +20,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ### Fixed
 - Near the edge of the screen the floating keyboard could react to touches in another place than it was drawn.
+- Rarely the keyboard could start without suggestions, because the folder of the dictionary was created twice at the same time.
 
 ## [1.5.1] - 2026-12-29
 

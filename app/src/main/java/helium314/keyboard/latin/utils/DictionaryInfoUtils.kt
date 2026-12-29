@@ -96,7 +96,7 @@ object DictionaryInfoUtils {
         val relativeDirectoryName = replaceFileNameDangerousCharacters(locale.toLanguageTag())
         val absoluteDirectoryName = getWordListCacheDirectory(context) + File.separator + relativeDirectoryName
         val directory = File(absoluteDirectoryName)
-        if (!directory.exists() && !directory.mkdirs()) {
+        if (!directory.mkdirs() && !directory.isDirectory) { // another thread may create it at the same time
             Log.e(TAG, "Could not create the directory for locale $locale")
             return null
         }
