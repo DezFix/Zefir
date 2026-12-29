@@ -452,6 +452,10 @@
     <string name="prefs_key_gap_scale">Відстань між клавішами</string>
     <string name="toolbar_only_with_hw_keyboard">Показати лише панель інструментів із фізичною клавіатурою</string>
     <string name="floating" tools:keep="@string/floating">Плаваюча клавіатура</string>
+    <string name="floating_dock">Повернути клавіатуру вниз</string>
+    <string name="floating_fade">Напівпрозора клавіатура</string>
+    <string name="floating_move">Пересунути клавіатуру</string>
+    <string name="floating_resize">Змінити розмір клавіатури</string>
     <string name="clipboard_history_files">Додати зображення та інші файли до історії буфера обміну</string>
     <string name="clipboard_history_max_file_size">Ліміт буфера обміну</string>
     <string name="item_description">Опис: %s</string>

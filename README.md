@@ -31,6 +31,7 @@ It looks and works like the keyboard you are used to, but it has no internet per
 - **Themes.** Landscapes, gradients, colors or your own photo behind the keys.
 - **Screenshots in the clipboard.** A new screenshot is offered above the keys, if you turn it on.
 - **Links and numbers from a copied text.** A link, phone, card number or IBAN is pasted without the rest of the message, numbers without spaces.
+- **Floating keyboard.** One button takes it off the bottom of the screen: move it, resize it, make it see-through. Handy in remote desktops.
 - **Clipboard history, emoji, one-handed mode, number row.** Everything can be set up or turned off.
 - **Your own layouts and themes.** Change any key, color or background picture.
 
@@ -64,6 +65,7 @@ Releases are built by GitHub Actions straight from this repository. Checksums ar
 | Type a symbol | Hold the letter that shows it |
 | Open emoji | Hold the comma |
 | Change the language | Globe key, or hold the space bar |
+| Make the keyboard float | Arrow on the strip, then the button with six dots |
 | Move the cursor | Slide over the space bar |
 | Delete several words | Slide left from the delete key |
 | Change the height, number row, buttons and theme | Settings → **Keyboard look**. A model shows the changes first |

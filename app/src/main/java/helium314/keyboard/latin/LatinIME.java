@@ -1242,10 +1242,12 @@ public class LatinIME extends InputMethodService implements
             int touchRight = visibleKeyboardView.getWidth();
             int touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT; // Extend touchable region below the keyboard.
             if (mSettings.getCurrent().mIsFloatingKeyboard) {
-                var xy = FloatingKeyboardUtils.readPosition(this, Integer.MAX_VALUE, Integer.MAX_VALUE);
-                touchLeft = xy.component1();
-                touchTop = xy.component2();
-                touchRight = touchLeft + mSettings.getCurrent().mFloatingWidth;
+                // exactly where the keyboard is, everything around belongs to the app
+                final int[] position = new int[2];
+                mInputView.getLocationInWindow(position);
+                touchLeft = position[0];
+                touchTop = position[1];
+                touchRight = touchLeft + mInputView.getWidth();
                 touchBottom = touchTop + inputHeight;
             }
             outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;

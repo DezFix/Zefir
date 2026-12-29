@@ -448,6 +448,10 @@
     <string name="spell_check_suggestions">Показывать варианты исправления правописания</string>
     <string name="spell_check_suggestions_summary">Показывать варианты исправлений при выборе слова с красным подчеркиванием. Требуется установить приложение в качестве проверки орфографии по умолчанию.</string>
     <string name="floating" tools:keep="@string/floating">Плавающая клавиатура</string>
+    <string name="floating_dock">Вернуть клавиатуру вниз</string>
+    <string name="floating_fade">Полупрозрачная клавиатура</string>
+    <string name="floating_move">Передвинуть клавиатуру</string>
+    <string name="floating_resize">Изменить размер клавиатуры</string>
     <string name="prefs_key_gap_scale">Масштаб межклавишного интервала</string>
     <string name="toolbar_only_with_hw_keyboard">Показывать панель инструментов только при использовании физической клавиатуры</string>
     <string name="toolbar_only_with_hw_keyboard_summary">Необходимо включить отображение виртуальной клавиатуры в системных настройках</string>

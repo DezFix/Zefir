@@ -2,6 +2,7 @@
 package helium314.keyboard
 
 import android.Manifest
+import android.app.UiAutomation
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -22,6 +23,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.TextView
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
@@ -635,6 +637,120 @@ class DeviceTest {
         SystemClock.sleep(500)
         val (x, y) = findInKeyboard(id)!!.center()
         tap(x, y)
+    }
+
+    private fun drag(from: Pair<Float, Float>, dx: Float, dy: Float, release: Boolean = true) {
+        val start = SystemClock.uptimeMillis()
+        inject(MotionEvent.ACTION_DOWN, from.first, from.second, start)
+        for (i in 1..20) {
+            inject(MotionEvent.ACTION_MOVE, from.first + dx * i / 20, from.second + dy * i / 20, start)
+            SystemClock.sleep(15)
+        }
+        if (release) inject(MotionEvent.ACTION_UP, from.first + dx, from.second + dy, start)
+        SystemClock.sleep(1000)
+    }
+
+    private fun floatingPanel(): Rect = Rect().also { rect ->
+        val position = IntArray(2)
+        val panel = findInKeyboard(R.id.main_keyboard_frame)!!
+        panel.getLocationOnScreen(position)
+        rect.set(position[0], position[1], position[0] + panel.width, position[1] + panel.height)
+    }
+
+    private fun clearFloating() = context.prefs().edit(true) {
+        context.prefs().all.keys.filter { it.startsWith("floating_") }.forEach { remove(it) }
+    }
+
+    private fun type(activity: TryActivity, text: String) {
+        val before = activity.field.text.toString()
+        text.forEach { tapKey(it.code) }
+        waitFor("typing $text") { activity.field.text.toString().equals(before + text, true) }
+    }
+
+    /** The app keeps the whole screen, the keyboard is moved, resized, made see-through and put back. */
+    @Test fun floatingKeyboard() {
+        clearFloating()
+        try {
+            val activity = openField("ru")
+            val screen = context.resources.displayMetrics
+            fun imeHeight() = activity.field.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
+            assertTrue("the usual keyboard takes a part of the app", imeHeight() > 0)
+            pressCode(KeyCode.TOGGLE_FLOATING_WINDOW)
+            waitFor("the floating keyboard") { findInKeyboard(R.id.drag_handle) != null }
+            waitFor("the whole screen for the app") { imeHeight() == 0 }
+            SystemClock.sleep(1000)
+            screenshot("floating")
+            type(activity, "мир")
+
+            // by the empty part of the bar and by a button
+            val first = floatingPanel()
+            drag(findInKeyboard(R.id.drag_handle)!!.center(), 0f, -500f)
+            val second = floatingPanel()
+            assertTrue("moved from $first to $second", first.top - second.top in 450..550)
+            drag(findInKeyboard(R.id.fade_button)!!.center(), -1000f, 0f)
+            val third = floatingPanel()
+            assertTrue("moved from $second to $third", third.left < second.left && third.left >= 0)
+            type(activity, "ок")
+
+            // the screen next to the keyboard belongs to the app
+            instrumentation.runOnMainSync { activity.field.setSelection(activity.field.length()) }
+            val field = IntArray(2)
+            activity.field.getLocationOnScreen(field)
+            tap(field[0] + activity.field.totalPaddingLeft + 1f, field[1] + activity.field.totalPaddingTop + 20f)
+            waitFor("the tap in the app") { activity.field.selectionStart == 0 }
+            instrumentation.runOnMainSync { activity.field.setSelection(activity.field.length()) }
+
+            drag(findInKeyboard(R.id.resize_handle)!!.center(), -200f, -100f)
+            val smaller = floatingPanel()
+            assertTrue("resized from $third to $smaller", third.width() - smaller.width() in 150..250 && third.height() - smaller.height() in 60..140)
+            type(activity, "да")
+            screenshot("floating-small")
+
+            tapInKeyboard(R.id.fade_button)
+            screenshot("floating-faded")
+            assertTrue((findInKeyboard(R.id.main_keyboard_frame)!!.parent as View).alpha < 1)
+            tapInKeyboard(R.id.fade_button)
+            pressCode(KeyCode.EMOJI)
+            SystemClock.sleep(1500)
+            screenshot("floating-emoji")
+            pressCode(KeyCode.ALPHA)
+
+            tapInKeyboard(R.id.dock_button)
+            waitFor("the usual keyboard") { findInKeyboard(R.id.drag_handle) == null && imeHeight() > 0 }
+            assertEquals(screen.widthPixels, switcher.mainKeyboardView!!.width)
+            screenshot("floating-docked")
+        } finally {
+            clearFloating()
+        }
+    }
+
+    /** As in a remote desktop. */
+    @Test fun floatingInLandscape() {
+        clearFloating()
+        try {
+            instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
+            SystemClock.sleep(3000)
+            val activity = openField("ru")
+            pressCode(KeyCode.TOGGLE_FLOATING_WINDOW)
+            waitFor("the floating keyboard") { findInKeyboard(R.id.drag_handle) != null }
+            SystemClock.sleep(1000)
+            screenshot("floating-landscape")
+            type(activity, "мир")
+            val panel = floatingPanel()
+            drag(findInKeyboard(R.id.drag_handle)!!.center(), 3000f, 0f)
+            val right = floatingPanel()
+            assertTrue("moved from $panel to $right", right.left > panel.left)
+            type(activity, "ок")
+            // over the bottom of the screen
+            drag(findInKeyboard(R.id.drag_handle)!!.center(), 0f, -200f)
+            val (x, y) = findInKeyboard(R.id.drag_handle)!!.center()
+            drag(x to y, 0f, instrumentation.targetContext.resources.displayMetrics.heightPixels - y + 40)
+            waitFor("the usual keyboard") { findInKeyboard(R.id.drag_handle) == null }
+        } finally {
+            instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_UNFREEZE)
+            clearFloating()
+            SystemClock.sleep(2000)
+        }
     }
 
     @Test fun screenshotsInClipboard() {

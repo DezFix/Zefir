@@ -42,13 +42,18 @@ fun setFloatingKeyboardEnabled(context: Context, enabled: Boolean) =
 fun readFloatingHeight(context: Context): Int {
     val screenWidth = context.resources.displayMetrics.widthPixels
     val key = Settings.PREF_FLOATING_HEIGHT_PREFIX + screenWidth
-    return context.prefs().getInt(key, context.resources.displayMetrics.heightPixels / 3)
+    return context.prefs().getInt(key, minOf(context.resources.displayMetrics.heightPixels / 2, defaultFloatingWidth(context) * 5 / 8))
 }
 
 fun readFloatingWidth(context: Context): Int {
     val screenWidth = context.resources.displayMetrics.widthPixels
     val key = Settings.PREF_FLOATING_WIDTH_PREFIX + screenWidth
-    return context.prefs().getInt(key, screenWidth / 2)
+    return context.prefs().getInt(key, defaultFloatingWidth(context))
+}
+
+private fun defaultFloatingWidth(context: Context): Int {
+    val metrics = context.resources.displayMetrics
+    return if (metrics.widthPixels > metrics.heightPixels) metrics.widthPixels / 2 else metrics.widthPixels * 4 / 5
 }
 
 fun setFloatingSize(context: Context, width: Int, height: Int) {

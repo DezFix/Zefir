@@ -68,19 +68,41 @@
         android:id="@+id/float_handle_container"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layoutDirection="ltr"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="@dimen/config_floating_handle_height">
         <ImageView
-            android:id="@+id/resize_handle"
-            android:layout_weight="1"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/config_floating_handle_height"
-            android:src="@drawable/ic_arrow_horizontal"/>
+            android:id="@+id/dock_button"
+            android:contentDescription="@string/floating_dock"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_floating_dock"/>
+        <ImageView
+            android:id="@+id/fade_button"
+            android:contentDescription="@string/floating_fade"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_floating_fade"/>
         <ImageView
             android:id="@+id/drag_handle"
+            android:contentDescription="@string/floating_move"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/config_floating_handle_height"
-            android:src="@drawable/ic_drag_indicator"/>
+            android:padding="0dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_floating_handle"/>
+        <ImageView
+            android:id="@+id/resize_handle"
+            android:contentDescription="@string/floating_resize"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_floating_resize"/>
     </LinearLayout>
 </LinearLayout>

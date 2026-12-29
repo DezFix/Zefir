@@ -4,6 +4,21 @@
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.6.0] - 2026-12-29
+
+### Added
+- **Floating keyboard with one button.** The arrow on the strip now has a button that takes the keyboard off the bottom of the screen. The app keeps the whole screen, which helps in remote desktops such as RustDesk.
+  - Move it by any part of the bar below the keys.
+  - The drop on the bar makes it see-through, the corner changes the size.
+  - To put it back, press the arrow on the bar or pull the keyboard over the bottom of the screen.
+  - Portrait and landscape have their own size and place.
+
+### Changed
+- The floating keyboard has rounded corners and a frame, and is larger at first.
+
+### Fixed
+- Near the edge of the screen the floating keyboard could react to touches in another place than it was drawn.
+
 ## [1.5.1] - 2026-12-29
 
 ### Fixed

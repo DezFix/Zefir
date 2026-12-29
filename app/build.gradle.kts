@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.dezfix.zefir"
         minSdk = 21
         targetSdk = 37
-        versionCode = 10501
-        versionName = "1.5.1"
+        versionCode = 10600
+        versionName = "1.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
