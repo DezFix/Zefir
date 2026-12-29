@@ -303,8 +303,14 @@ class DeviceTest {
         val activity = openField("ru")
         val field = activity.field
         instrumentation.runOnMainSync { field.setText("превктик мир "); field.setSelection(field.length()) }
-        // the word has to be underlined in any case
+        // The word has to be underlined in any case. Android starts the spell checker on the first text
+        // and only asks it about the words after the next change, so go on typing.
+        var changed = SystemClock.elapsedRealtime()
         waitFor("the red underline", 60) {
+            if (SystemClock.elapsedRealtime() - changed > 3000) {
+                changed = SystemClock.elapsedRealtime()
+                field.append("мир ")
+            }
             field.text.getSpans(0, 8, SuggestionSpan::class.java).any { it.flags and SuggestionSpan.FLAG_MISSPELLED != 0 }
         }
         val position = IntArray(2)
