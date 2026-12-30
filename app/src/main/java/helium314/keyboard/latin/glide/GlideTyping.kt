@@ -25,9 +25,17 @@ internal class GlideTyping(private val locale: Locale) {
     /** Starts reading the words if it is necessary. Cheap, can be called often. */
     @Synchronized
     fun prepare(keys: GlideKeys, mainDictionary: Dictionary?, personalDictionaries: List<Dictionary>) {
-        if (keys.count() < MIN_LETTERS || pending?.isDone == false) return
-        val isMainReady = mainDictionary == null
+        if (keys.count() < MIN_LETTERS) return
+        var isMainReady = mainDictionary == null
                 || main?.let { it.dictionary === mainDictionary && it.lexicon.fits(keys) } == true
+        if (!isMainReady) {
+            // the language was used before, its words are still in memory
+            mainDictionary!!.contentId?.let { cache.get(it, locale, keys) }?.let {
+                main = Prepared(mainDictionary, it)
+                isMainReady = true
+            }
+        }
+        if (pending?.isDone == false) return
         val isPersonalReady = personal?.fits(keys) == true && System.nanoTime() - personalTime < PERSONAL_MAX_AGE_NS
         if (isMainReady && isPersonalReady) return
         pending = worker.submit {
@@ -50,6 +58,7 @@ internal class GlideTyping(private val locale: Locale) {
         val isComplete = dictionary.visitWords { word, frequency -> if (frequency > 0) builder.add(word, frequency) }
         if (!isComplete) return null
         return builder.build().also {
+            dictionary.contentId?.let { id -> cache.put(id, locale, it) }
             Log.i(TAG, "$locale: ${it.size()} words in ${(System.nanoTime() - start) / 1_000_000} ms")
         }
     }
@@ -101,6 +110,9 @@ internal class GlideTyping(private val locale: Locale) {
         private const val PERSONAL_MAX_AGE_NS = 30_000_000_000L
         private const val MIN_HISTORY_FREQUENCY = 120
         private const val MAX_PERSONAL_FREQUENCY = 140
+
+        // Switching the language creates everything anew, and reading of the words takes seconds on a slow phone.
+        private val cache = GlideCache(3 * GlideLexicon.MAX_WORDS)
 
         private val worker = Executors.newSingleThreadExecutor {
             Thread(it, "glide-words").apply {

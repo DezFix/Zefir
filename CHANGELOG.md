@@ -4,6 +4,12 @@
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.6.1] - 2026-12-30
+
+### Changed
+- **Glide typing is ready at once after switching the language.** The words of the last languages stay in memory instead of being read from the dictionary every time.
+- Words are found by the trace of the finger faster, with the same results.
+
 ## [1.6.0] - 2026-12-29
 
 ### Added

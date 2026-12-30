@@ -14,6 +14,7 @@ import helium314.keyboard.latin.common.ComposedData;
 import helium314.keyboard.latin.makedict.WordProperty;
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -31,10 +32,13 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
     private final ReentrantReadWriteLock mLock = new ReentrantReadWriteLock();
 
     private final BinaryDictionary mBinaryDictionary;
+    private final String mContentId;
 
     public ReadOnlyBinaryDictionary(final String filename, final long offset, final long length,
             final boolean useFullEditDistance, final Locale locale, final String dictType) {
         super(dictType, locale);
+        // before opening: if the file is replaced right now, the id is of the old one and is never used again
+        mContentId = filename + ':' + offset + ':' + length + ':' + new File(filename).lastModified();
         mBinaryDictionary = new BinaryDictionary(filename, offset, length, useFullEditDistance,
                 locale, dictType, false /* isUpdatable */);
     }
@@ -138,6 +142,11 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
                 visitor.visit(new String(words, i + 2, words[i]), words[i + 1]);
             }
         }
+    }
+
+    @Override
+    public String getContentId() {
+        return mContentId;
     }
 
     @Override

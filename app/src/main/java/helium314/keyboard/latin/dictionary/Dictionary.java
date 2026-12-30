@@ -198,6 +198,14 @@ public abstract class Dictionary {
     }
 
     /**
+     * Tells which words {@link #visitWords} goes through: the same id always means the same words.
+     * @return null if the words may change or the source is unknown
+     */
+    public String getContentId() {
+        return null;
+    }
+
+    /**
      * Not a true dictionary. A placeholder used to indicate suggestions that don't come from any
      * real dictionary.
      */

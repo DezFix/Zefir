@@ -19,7 +19,7 @@ Dictation stops after 10 seconds of silence, or as soon as you type. The model l
 
 The code is in `latin/glide`. HeliBoard needs a closed library from Google for this, Zefir has its own decoder.
 
-1. `GlideLexicon` reads words from the dictionary of the language and keeps the path of each over the keys. For huge dictionaries only the 300,000 most common words are kept.
+1. `GlideLexicon` reads words from the dictionary of the language and keeps the path of each over the keys. For huge dictionaries only the 300,000 most common words are kept. `GlideCache` holds the words of the last languages, so switching back does not read them again.
 2. `GlideDecoder` compares the trace of the finger with the paths of words that start and end near it.
 3. The closeness of the shape and the frequency of the word give the order of suggestions.
 

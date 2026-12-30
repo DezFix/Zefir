@@ -99,6 +99,18 @@ public final class DictionaryCollection extends Dictionary {
     }
 
     @Override
+    public String getContentId() {
+        final StringBuilder id = new StringBuilder();
+        for (final Dictionary dictionary : mDictionaries) {
+            if (!TYPE_MAIN.equals(dictionary.mDictType)) continue; // as in visitWords
+            final String part = dictionary.getContentId();
+            if (part == null) return null;
+            id.append(part).append('\n');
+        }
+        return id.length() == 0 ? null : id.toString();
+    }
+
+    @Override
     public boolean isInitialized() {
         return !mDictionaries.isEmpty();
     }

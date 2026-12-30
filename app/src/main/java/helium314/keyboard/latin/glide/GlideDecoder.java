@@ -52,6 +52,13 @@ public final class GlideDecoder {
     private final float[] wordY = new float[POINTS];
     private final float[] cornerX = new float[GlideLexicon.MAX_WORD_LENGTH];
     private final float[] cornerY = new float[GlideLexicon.MAX_WORD_LENGTH];
+    // the smallest box around the points of the drawn trace that a point of a word can be aligned with
+    private final float[] minX = new float[POINTS];
+    private final float[] maxX = new float[POINTS];
+    private final float[] minY = new float[POINTS];
+    private final float[] maxY = new float[POINTS];
+    /** The least that the points of the word from this one to the last add to the cost. */
+    private final float[] restCost = new float[POINTS + BAND + 1];
     private float[] row = new float[POINTS + 1];
     private float[] previousRow = new float[POINTS + 1];
 
@@ -75,6 +82,7 @@ public final class GlideDecoder {
             y[i] = ys[i] / unit;
         }
         final float length = resample(x, y, size, inX, inY);
+        findBoxes();
         final int[] starts = keys.near(inX[0], inY[0], START_RADIUS);
         final int[] ends = keys.near(inX[POINTS - 1], inY[POINTS - 1], END_RADIUS);
 
@@ -140,8 +148,34 @@ public final class GlideDecoder {
         return cost + align((limit - cost) * POINTS / SHAPE_WEIGHT) * SHAPE_WEIGHT / POINTS;
     }
 
-    /** Dynamic time warping inside a narrow band. */
-    private float align(final float limit) {
+    private void findBoxes() {
+        for (int i = 0; i < POINTS; i++) {
+            minX[i] = maxX[i] = inX[i];
+            minY[i] = maxY[i] = inY[i];
+            for (int j = Math.max(0, i - BAND); j <= Math.min(POINTS - 1, i + BAND); j++) {
+                minX[i] = Math.min(minX[i], inX[j]);
+                maxX[i] = Math.max(maxX[i], inX[j]);
+                minY[i] = Math.min(minY[i], inY[j]);
+                maxY[i] = Math.max(maxY[i], inY[j]);
+            }
+        }
+    }
+
+    /**
+     * Dynamic time warping inside a narrow band.
+     * Every point of the word is aligned with something, so its distance to the box is a part of the cost that can't be
+     * avoided. Most words are dropped by the sum of these distances, which is much faster than the alignment.
+     */
+    private float align(final float exactLimit) {
+        final float limit = exactLimit * 1.001f; // rounding must not drop a word that fits
+        float rest = 0;
+        for (int i = POINTS - 1; i >= 0; i--) {
+            final float dx = Math.max(0f, Math.max(minX[i] - wordX[i], wordX[i] - maxX[i]));
+            final float dy = Math.max(0f, Math.max(minY[i] - wordY[i], wordY[i] - maxY[i]));
+            rest += squared(dx, dy);
+            if (rest >= limit) return Float.POSITIVE_INFINITY;
+            restCost[i] = rest;
+        }
         Arrays.fill(previousRow, Float.POSITIVE_INFINITY);
         previousRow[0] = 0;
         for (int i = 0; i < POINTS; i++) {
@@ -155,7 +189,7 @@ public final class GlideDecoder {
                 row[j + 1] = value;
                 if (value < rowBest) rowBest = value;
             }
-            if (rowBest >= limit) return Float.POSITIVE_INFINITY;
+            if (rowBest + restCost[i + BAND + 1] >= limit) return Float.POSITIVE_INFINITY;
             final float[] swap = previousRow;
             previousRow = row;
             row = swap;
